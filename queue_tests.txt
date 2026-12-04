@@ -1,0 +1,9 @@
+Queue tests - Fri Dec  4 15:01:36 +03 2026
+PASS fifo_order
+PASS sff_order
+PASS full_blocks
+PASS empty_blocks
+PASS close_idle_workers
+PASS close_drains
+PASS capacity_one_stress
+7 passed, 0 failed
