@@ -1,6 +1,5 @@
 CC = cc
 CFLAGS = -std=c11 -O2 -Wall -Wextra -Werror -pthread
-# Change these lists if you choose a different file layout.
 STUDENT_SOURCES = main.c queue.c pool.c stats.c
 STUDENT_HEADERS = $(wildcard *.h)
 
@@ -15,7 +14,10 @@ wserver: $(STUDENT_SOURCES) support.c $(STUDENT_HEADERS)
 check: wserver
 	python3 tools/check_server.py
 
+itest: wserver
+	python3 tests/test_server.py ./wserver
+
 clean:
 	rm -f wserver wserver-sequential
 
-.PHONY: all check clean
+.PHONY: all check itest clean
