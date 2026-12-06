@@ -1,0 +1,9 @@
+cc -std=c11 -O2 -Wall -Wextra -Werror -pthread main.c queue.c pool.c stats.c support.c -o wserver
+python3 tools/check_server.py
+PASS: invalid settings are rejected
+PASS: 2 workers, FIFO: files, counts, capacity 1, and shutdown
+PASS: 4 workers, FIFO: files, counts, capacity 1, and shutdown
+PASS: 2 workers, SFF: files, counts, capacity 1, and shutdown
+PASS: 4 workers, SFF: files, counts, capacity 1, and shutdown
+PASS: overlapping transfers and a failed-client count
+Also test FIFO/SFF order, equal-size ties, and your own queue operations.

@@ -1,0 +1,8 @@
+python3 tests/test_server.py ./wserver
+PASS: FIFO selects in arrival order
+PASS: SFF selects smallest first; equal sizes keep arrival order
+PASS: full queue blocks the accepting thread without losing requests
+PASS: idle workers wake and exit at shutdown
+PASS: first Ctrl+C drains and prints statistics
+PASS: second Ctrl+C exits immediately
+All integration tests passed.
