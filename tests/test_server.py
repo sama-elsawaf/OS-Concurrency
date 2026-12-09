@@ -3,7 +3,7 @@
 import os, re, signal, socket, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'tools'))
-from check_server import fetch, free_port, ready, stop  # supplied helpers
+from check_server import fetch, free_port, ready, stop  
 
 SERVER = Path(sys.argv[1] if len(sys.argv) > 1 else './wserver').resolve()
 
@@ -28,18 +28,18 @@ def order_run(root, policy, names):
         ready(p, port)
         slow.connect(('127.0.0.1', port))
         slow.sendall(b'GET /blocked.bin HTTP/1.0\r\n\r\n')
-        slow.recv(1)                      # worker is now busy with this transfer
-        for n in names:                   # arrival order is the list order
+        slow.recv(1)                    
+        for n in names:                 
             t = threading.Thread(target=fetch, args=(port, n, 10)); t.start()
             threads.append(t); time.sleep(0.3)
-        slow.close()                      # free the worker; the queue drains
+        slow.close()                 
         for t in threads: t.join()
         out, err = p.communicate(timeout=10)
         assert p.returncode == 0, 'server failed: ' + err
         assert out.splitlines()[1].startswith(str(len(names) + 1) + ','), 'wrong completed count'
         takes = [(int(i), int(b)) for i, b in re.findall(r'TAKE id=(\d+) bytes=(\d+)', err)]
         assert len(takes) == len(names) + 1, 'expected one selection per request'
-        return takes[1:]                  # drop the blocker
+        return takes[1:]               
     finally:
         slow.close(); stop(p)
 
@@ -65,7 +65,6 @@ def main():
         assert got[0][0] < got[1][0], 'SFF tie not broken by arrival order'
         print('PASS: SFF selects smallest first; equal sizes keep arrival order')
 
-        # Queue full: capacity 1 and one stalled worker; accept loop must wait, nothing is lost.
         p, port = launch(root, 1, 1, 'FIFO', 5, trace=False)
         slow = socket.socket(); slow.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 1024); slow.settimeout(5)
         try:
@@ -82,7 +81,6 @@ def main():
             slow.close(); stop(p)
         print('PASS: full queue blocks the accepting thread without losing requests')
 
-        # Shutdown with idle workers: 8 workers, 1 request.
         p, port = launch(root, 8, 8, 'FIFO', 1, trace=False)
         try:
             ready(p, port); assert fetch(port, 'tiny1.txt')[0] == 200
@@ -92,7 +90,7 @@ def main():
             stop(p)
         print('PASS: idle workers wake and exit at shutdown')
 
-        # -n 0 runs until interrupted: first Ctrl+C = clean shutdown after the next request.
+
         p, port = launch(root, 2, 8, 'FIFO', 0, trace=False)
         try:
             ready(p, port); assert fetch(port, 'tiny1.txt')[0] == 200
@@ -106,7 +104,6 @@ def main():
             stop(p)
         print('PASS: first Ctrl+C drains and prints statistics')
 
-        # Second Ctrl+C quits immediately.
         p, port = launch(root, 2, 8, 'FIFO', 0, trace=False)
         try:
             ready(p, port)
